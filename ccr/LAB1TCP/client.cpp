@@ -1,19 +1,4 @@
-/*
- * LAB1TCP - Cliente TCP  (como Lab2: un thread recibe y otro envia)
- *
- * PROTOCOLO
- *   Chat:     [1 accion][7 tamNick][nick][11 tamMsg][msg]
- *   Archivo:  [F][13 tamNick][nick][13 tamNombre][nombre][25 tamArchivo][archivo]
- *
- * Comandos:
- *   texto                 mensaje a todos
- *   @nick texto           mensaje privado
- *   /lista                ver conectados
- *   /archivo nick ruta    enviar cualquier archivo
- *   salir                 salir
- *
- * Compilar: g++ -pthread client.cpp -o cliente
- */
+
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -44,7 +29,6 @@ atomic<bool> conectado(true);
 string miNickname;
 
 
-// ===================== FUNCIONES BASICAS =====================
 
 string zeroPad(long long numero, int tamano) {
     string str = to_string(numero);
@@ -53,7 +37,6 @@ string zeroPad(long long numero, int tamano) {
     return string(tamano - str.length(), '0') + str;
 }
 
-// Para imprimir el protocolo (bytes raros se ven como '.')
 string mostrar(const string& data) {
     string r;
     for (unsigned char c : data)
@@ -61,7 +44,6 @@ string mostrar(const string& data) {
     return r;
 }
 
-// read() puede leer menos de lo pedido: repetir hasta completar
 bool leerExacto(int S, char* buff, long long n) {
     long long leidos = 0;
     while (leidos < n) {
@@ -102,7 +84,6 @@ string nombreSinRuta(const string& ruta) {
 }
 
 
-// ===================== PROTOCOLO DE CHAT =====================
 
 string empaquetar(char accion, const string& nick, const string& msg) {
     string data;
@@ -120,7 +101,6 @@ void enviarMensaje(int S, char accion, const string& nick, const string& msg) {
     escribirExacto(S, data.c_str(), data.size());
 }
 
-// La accion ya fue leida, aqui se lee el resto
 bool recibirMensaje(int S, string& nick, string& msg) {
     long long tamano;
 
@@ -134,7 +114,6 @@ bool recibirMensaje(int S, string& nick, string& msg) {
 }
 
 
-// ===================== PROTOCOLO DE ARCHIVO =====================
 
 string empaquetarCabeceraArchivo(const string& nick, const string& nombre, long long tamArchivo) {
     string data;
@@ -147,7 +126,6 @@ string empaquetarCabeceraArchivo(const string& nick, const string& nombre, long 
     return data;
 }
 
-// La 'F' ya fue leida, aqui se lee la cabecera (sin el archivo)
 bool recibirCabeceraArchivo(int S, string& nick, string& nombre, long long& tamArchivo) {
     long long tamano;
 
@@ -215,7 +193,6 @@ bool recibirArchivo(int S) {
 }
 
 
-// ===================== THREADS =====================
 
 void recibirMensajes(int S) {
     char accion;
@@ -269,7 +246,6 @@ void enviarMensajes(int S) {
             enviarMensaje(S, 'L', miNickname, "");
         }
         else if (input.rfind("/archivo ", 0) == 0) {
-            // /archivo nick ruta
             string resto = input.substr(9);
             size_t pos = resto.find(' ');
             if (pos != string::npos) {
@@ -295,11 +271,10 @@ void enviarMensajes(int S) {
         }
     }
 
-    shutdown(S, SHUT_RDWR);   // despierta al thread que recibe
+    shutdown(S, SHUT_RDWR);   
 }
 
 
-// ===================== MAIN =====================
 
 int main(void) {
     struct sockaddr_in stSockAddr;
@@ -341,7 +316,6 @@ int main(void) {
 
     enviarMensaje(SocketFD, 'N', miNickname, "");
     cout << " Conectado como: " << miNickname << endl;
-    cout << " Comandos: texto | @nick msg | /lista | /archivo nick ruta | salir" << endl;
 
     thread hiloRecibir(recibirMensajes, SocketFD);
     thread hiloEnviar(enviarMensajes, SocketFD);

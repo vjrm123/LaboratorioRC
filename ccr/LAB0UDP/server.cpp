@@ -56,7 +56,6 @@ string mostrar(const string& paquete) {
     return r;
 }
 
-// Leen un campo del paquete desde la posicion 'pos' y la avanzan
 bool leerNumero(const char* buff, int& pos, int tamano, long long& numero) {
     if (pos + tamano > TAM_PAQUETE) return false;
     numero = atoll(string(buff + pos, tamano).c_str());

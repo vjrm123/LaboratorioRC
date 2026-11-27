@@ -94,7 +94,7 @@ string nombreSinRuta(const string& ruta) {
 
 string empaquetar(char accion, const string& nick, const string& msg) {
     int maxMsg = TAM_PAQUETE - 1 - TAMANIO_DE_NOMBRE - nick.size() - TAMANIO_DE_MSG;
-    string texto = msg.substr(0, max(maxMsg, 0));      // cortar si no cabe
+    string texto = msg.substr(0, max(maxMsg, 0));      
 
     string data;
     data += accion;
@@ -435,8 +435,7 @@ int main(void) {
 
     enviarMensaje(SocketFD, 'N', miNickname, "");
     cout << " Conectado como: " << miNickname << endl;
-    cout << " Comandos: texto | @nick msg | /lista | /archivo nick ruta | salir" << endl;
-
+ 
     thread hiloRecibir(recibirMensajes, SocketFD);
     thread hiloEnviar(enviarMensajes, SocketFD);
 
